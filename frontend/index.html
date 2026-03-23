@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Professional E-commerce Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:#f1f5f9}
+
+.header{
+    height:60px;
+    background:#0f172a;
+    color:white;
+    display:flex;
+    align-items:center;
+    padding:0 20px;
+    font-size:20px;
+    font-weight:600;
+}
+
+.container{display:flex}
+
+.sidebar{
+    width:240px;
+    background:#1e293b;
+    height:100vh;
+    padding:20px;
+    color:#cbd5f5;
+}
+
+.sidebar h2{
+    color:white;
+    margin-bottom:20px;
+}
+
+.sidebar a{
+    display:block;
+    padding:12px;
+    border-radius:8px;
+    margin-bottom:10px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.sidebar a:hover{
+    background:#3b82f6;
+    color:white;
+}
+
+.main{
+    flex:1;
+    padding:25px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.08);
+    transition:0.3s;
+}
+
+.card:hover{
+    transform:translateY(-5px);
+}
+
+.metric{
+    font-size:24px;
+    font-weight:bold;
+    margin-top:10px;
+}
+
+.section-title{
+    margin-bottom:15px;
+    font-weight:600;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin:10px 0;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+
+button{
+    background:#3b82f6;
+    color:white;
+    border:none;
+    padding:10px 15px;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+button:hover{background:#2563eb}
+
+.hidden{display:none}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    padding:10px;
+    border-bottom:1px solid #ddd;
+    text-align:left;
+}
+
+th{background:#f8fafc}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">E-commerce Analytics Dashboard</div>
+
+<div class="container">
+
+<div class="sidebar">
+    <h2>Dashboard</h2>
+    <a onclick="showPage('dashboard')">Overview</a>
+    <a onclick="showPage('prediction')">Prediction</a>
+    <a onclick="showPage('reports')">Reports</a>
+    <a onclick="showPage('customers')">Customers</a>
+</div>
+
+<div class="main">
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+    <div class="grid">
+        <div class="card">
+            <div>Total Revenue</div>
+            <div class="metric" id="revenue"></div>
+        </div>
+        <div class="card">
+            <div>Total Orders</div>
+            <div class="metric" id="orders"></div>
+        </div>
+        <div class="card">
+            <div>Conversion Rate</div>
+            <div class="metric" id="conversion"></div>
+        </div>
+        <div class="card">
+            <div>Active Users</div>
+            <div class="metric" id="users"></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="section-title">Sales Trend</div>
+        <canvas id="salesChart"></canvas>
+    </div>
+
+    <div class="card">
+        <div class="section-title">Category Distribution</div>
+        <canvas id="categoryChart"></canvas>
+    </div>
+</div>
+
+<!-- PREDICTION -->
+<div id="prediction" class="hidden">
+    <div class="card">
+        <div class="section-title">Sales Prediction Model</div>
+        <input type="number" id="salesInput" placeholder="Current Sales">
+        <input type="number" id="marketingInput" placeholder="Marketing Spend">
+        <input type="number" id="growthInput" placeholder="Growth %">
+        <button onclick="predictSales()">Predict</button>
+        <div class="metric" id="predictionResult"></div>
+    </div>
+</div>
+
+<!-- REPORTS -->
+<div id="reports" class="hidden">
+    <div class="card">
+        <div class="section-title">Monthly Report</div>
+        <table>
+            <tr><th>Month</th><th>Sales</th></tr>
+            <tr><td>January</td><td>₹1000</td></tr>
+            <tr><td>February</td><td>₹1500</td></tr>
+            <tr><td>March</td><td>₹2000</td></tr>
+        </table>
+    </div>
+    <button onclick="downloadCSV()">Download CSV</button>
+</div>
+
+<!-- CUSTOMERS -->
+<div id="customers" class="hidden">
+    <div class="card">
+        <div class="section-title">Customer List</div>
+        <ul id="customerList"></ul>
+    </div>
+</div>
+
+</div>
+</div>
+
+<script>
+function showPage(page){
+    document.querySelectorAll('.main > div').forEach(div=>div.classList.add('hidden'));
+    document.getElementById(page).classList.remove('hidden');
+}
+
+let sales=[1200,1900,3000,2500,3200];
+
+document.getElementById("revenue").innerText="₹"+sales.reduce((a,b)=>a+b);
+document.getElementById("orders").innerText=sales.length*25;
+document.getElementById("conversion").innerText="21%";
+document.getElementById("users").innerText="1500";
+
+new Chart(document.getElementById("salesChart"),{
+    type:'line',
+    data:{labels:["Jan","Feb","Mar","Apr","May"],datasets:[{label:"Sales",data:sales}]}
+});
+
+new Chart(document.getElementById("categoryChart"),{
+    type:'doughnut',
+    data:{labels:["Electronics","Fashion","Grocery"],datasets:[{data:[40,30,30]}]}
+});
+
+function predictSales(){
+    let s=parseFloat(document.getElementById("salesInput").value);
+    let m=parseFloat(document.getElementById("marketingInput").value);
+    let g=parseFloat(document.getElementById("growthInput").value);
+
+    let result=s+(m*0.6)+(s*g/100);
+    document.getElementById("predictionResult").innerText="₹"+result.toFixed(2);
+}
+
+function downloadCSV(){
+    let csv="Month,Sales\nJan,1000\nFeb,1500\nMar,2000";
+    let blob=new Blob([csv],{type:'text/csv'});
+    let a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download="report.csv";
+    a.click();
+}
+
+let customers=["Rahul","Priya","Arun","Sneha","Kiran"];
+let list=document.getElementById("customerList");
+customers.forEach(c=>{
+    let li=document.createElement("li");
+    li.innerText=c;
+    list.appendChild(li);
+});
+</script>
+
+</body>
+</html>
